@@ -35,8 +35,8 @@ REGRAS:
 
 <div align="center">
 
-![Versão](https://img.shields.io/badge/Projeto-v1.2.0-ff9800?style=for-the-badge)
-![Template](https://img.shields.io/badge/Template_Android-v1.1-3ddc84?style=for-the-badge&logo=android&logoColor=white)
+![Versão](https://img.shields.io/badge/Projeto-v1.2.1-ff9800?style=for-the-badge)
+![Template](https://img.shields.io/badge/Template_Android-v1.2-3ddc84?style=for-the-badge&logo=android&logoColor=white)
 ![Python](https://img.shields.io/badge/Python-3.10+-3776AB?style=for-the-badge&logo=python&logoColor=white)
 ![Java](https://img.shields.io/badge/JDK-17-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white)
 ![Gradle](https://img.shields.io/badge/Gradle-8.7-02303A?style=for-the-badge&logo=gradle&logoColor=white)
@@ -46,7 +46,7 @@ REGRAS:
 
 Conversor **pessoal** de site/jogo web em **APK**, no estilo do web2apk, só que rodando no seu PC: você escolhe a pasta (por exemplo a pasta **`www`** que o RPG Maker MV gera ao exportar para Web), dá um nome e clica em **GERAR APK**. O `.bat` prepara tudo pelo cmd (Python, JDK, Android SDK e Gradle) na primeira vez, e o `GERAR_EXE_PAINEL.bat` cria o **`PainelGeradorAPK.exe`** para abrir o painel com dois cliques depois. Desde a 1.2.0 o APK pode levar um **controle na tela (D-pad flutuante)** para jogar sem teclado.
 
-**Versão atual do projeto: 1.2.0** (veja a régua de versões na [seção 19](#19--versionamento-regua-de-peso)).
+**Versão atual do projeto: 1.2.1** (veja a régua de versões na [seção 19](#19--versionamento-regua-de-peso)).
 
 ---
 
@@ -129,6 +129,7 @@ Site2APK/                       ← mova para um caminho curto e sem espaços/ac
 │           ├── AndroidManifest.xml
 │           ├── java/app/web2apk/shell/MainActivity.java
 │           ├── java/app/web2apk/shell/PadOverlay.java      ← D-pad flutuante (novo na 1.2.0)
+│           ├── java/app/web2apk/shell/GameAssetHandler.java ← entrega os arquivos do jogo + correção de áudio (novo na 1.2.1)
 │           └── res/values/{strings.xml, styles.xml}  +  values-v28/styles.xml
 │
 │   ── criado automaticamente ──
@@ -240,7 +241,7 @@ Função `build_apk`, passo a passo:
 | # | Etapa | Detalhe |
 |---|-------|---------|
 | 1 | **Validação** | Ambiente completo? A pasta tem `index.html`? Nome preenchido? ID válido (`com.empresa.app`)? Versão e código válidos? |
-| 2 | **Aviso do multiplayer** | Se achar o plugin `MultiplayerBeta` em `js/plugins.js` com `ServerURL` vazio, `auto` ou `localhost`, avisa no log (veja [seção 9](#9--usando-com-o-rpg-maker-mv-e-o-seu-jogo-online)) |
+| 2 | **Avisos** *(áudio: 1.2.1)* | Se achar o plugin `MultiplayerBeta` em `js/plugins.js` com `ServerURL` vazio, `auto` ou `localhost`, avisa no log (veja [seção 9](#9--usando-com-o-rpg-maker-mv-e-o-seu-jogo-online)). *(1.2.1)* Também conta os áudios do jogo por formato (`.ogg`, `.m4a`, `.rpgmvo`, `.rpgmvm`) e escreve o resultado no Log |
 | 3 | **Montar o projeto** | Registra no log se o D-pad está ligado ou desligado, copia `template_android` para `build/projeto` e troca os marcadores `__XXX__` (tabela abaixo) |
 | 4 | **Copiar o jogo** | Apaga `assets` antigos e copia a pasta do jogo para `app/src/main/assets/www` (ignora `.git`, `__MACOSX`, `Thumbs.db`, `.DS_Store`, `desktop.ini`, `*.bak`). Avisa sobre pastas começando por `_` ou `.` e sobre jogos acima de 1,5 GB |
 | 5 | **Ícones** | Gera `mipmap-{mdpi,hdpi,xhdpi,xxhdpi,xxxhdpi}/ic_launcher.png` (48, 72, 96, 144 e 192 px) com Pillow |
@@ -274,6 +275,7 @@ O app é uma única tela (`MainActivity`) com uma `WebView`:
 - **Botão voltar do Android:** dispara a tecla **Esc** dentro do jogo (cancelar/abrir menu), em vez de fechar o app.
 - **Rede:** permissões `INTERNET` e `ACCESS_NETWORK_STATE`; tráfego `http` liberado e conteúdo misto permitido (para falar com um servidor `http://` ou `https://`).
 - **Salvamentos:** o MV na web guarda saves em `localStorage`, que a WebView mantém (`DOM storage` ligado). **Desinstalar o app apaga os saves locais.**
+- **Áudio (1.2.1):** o `WebViewAssetLoader` usa o `GameAssetHandler` (em vez do `AssetsPathHandler` padrão). Ele corrige o som do RPG Maker MV no Android — veja a [seção 8.2](#82--a-correção-do-áudio-novo-na-121).
 - **Controle na tela (1.2.0):** a `WebView` fica dentro de um `FrameLayout` e, por cima dela, entra a `PadOverlay` (se `__DPAD__` = `true`). Detalhes na [seção 8.1](#81--o-d-pad-flutuante-novo-na-120).
 - **Configurações fixas:** `minSdk 24` (Android 7.0+), `targetSdk/compileSdk 34`, AGP 8.3.2, Java 17, `allowBackup=false`, sem minificação.
 - **Arquivos de mídia** (`ogg`, `m4a`, `png`, `webm`...) são guardados sem compressão extra no APK (`noCompress`).
@@ -315,6 +317,27 @@ Obs.: com o controle aberto, o toque direto nos itens de menu também fica desat
 - **Tamanho:** proporcional à tela (D-pad ≈ 42% da menor dimensão), então se adapta a celulares e tablets.
 - **Desligar:** desmarque **D-pad flutuante** no painel. O APK sai sem o balão e idêntico ao da 1.1.0.
 - **Posição do balão:** guardada no próprio app (`SharedPreferences` chamado `pad_overlay`). Desinstalar o app apaga a posição, assim como apaga os saves locais.
+
+### 8.2 🔊 A correção do áudio *(novo na 1.2.1)*
+
+**O problema (visto na 1.2.0):** o jogo tocava som normalmente no PC, mas no APK não saía nenhum BGM, BGS, ME nem SE (nem o som do cursor).
+
+**Causa (como o RPG Maker MV se comporta no Android):**
+1. No celular o MV pede os áudios em **`.m4a`**, não em `.ogg`. Se o jogo exportado não tem os `.m4a` (ou só parte deles), o arquivo dá "não encontrado" e fica mudo.
+2. Em Android com Chrome/WebView o MV toca as **BGMs** por um elemento `<audio>` do navegador (`Html5Audio`), que exige pedidos *Range*, algo que o carregador de assets do app não suporta.
+3. Sem um toque "de verdade" na WebView o Android pode manter o `AudioContext` suspenso (o D-pad toca na tela do app, não na página).
+
+**A correção (só no APK; o seu jogo não é alterado):**
+
+| # | O que o app faz | Onde |
+|---|-----------------|------|
+| 1 | Entrega o `js/rpg_managers.js` com um trecho extra no fim, que faz o MV **usar sempre o WebAudio** (o mesmo caminho dos efeitos sonoros) e **preferir `.ogg`** | `GameAssetHandler.PATCH` |
+| 2 | Se o arquivo de áudio pedido não existe mas o "irmão" existe (`.ogg` ↔ `.m4a`, `.rpgmvo` ↔ `.rpgmvm`), entrega o irmão. O WebAudio reconhece o formato pelo conteúdo, não pela extensão | `GameAssetHandler.sibling` |
+| 3 | A cada 1 s, se o `AudioContext` estiver suspenso, pede para ele continuar | `GameAssetHandler.PATCH` |
+
+Funciona com áudio comum e com áudio **criptografado** (`.rpgmvo`/`.rpgmvm`). Sites que não são do RPG Maker não são afetados (não têm `rpg_managers.js`).
+
+**No painel:** ao gerar, o Log mostra a linha `Áudio: N faixas (.ogg: ..., .m4a: ...)`, avisa se faltar um dos formatos e confirma `Correção de áudio (1.2.1): ativa`. Se aparecer *"Jogo do RPG Maker sem a pasta 'audio'"*, a exportação veio sem áudio: exporte de novo.
 
 ---
 
@@ -418,7 +441,7 @@ Se o Play Protect avisar que o app não foi verificado, é normal para APKs pró
 | Ambiente | `jdk_ok`, `sdk_ok`, `gradle_ok`, `pillow_ok`, `sdkmanager_path`, `env_status`, `env_ready`, `env_vars`, `path_warning` |
 | Execução de comandos | `bat_cmd` (monta o comando de um `.bat` com aspas), `run_stream` (roda e manda a saída ao log) |
 | Instalador | `download`, `extract_flat`, `setup_environment` |
-| Geração do APK | `resolve_www`, `slugify`, `xml_escape`, `check_multiplayer`, `copy_game`, `default_icon_image`, `make_default_ico` *(1.1.0)*, `make_icons`, `render_template` (troca também `__DPAD__` *(1.2.0)*), `ensure_keystore`, `build_apk` (loga se o D-pad está ligado) |
+| Geração do APK | `resolve_www`, `slugify`, `xml_escape`, `check_multiplayer`, `check_audio` *(1.2.1)*, `copy_game`, `default_icon_image`, `make_default_ico` *(1.1.0)*, `make_icons`, `render_template` (troca também `__DPAD__` *(1.2.0)*), `ensure_keystore`, `build_apk` (loga se o D-pad está ligado e chama `check_audio`) |
 | Modo cmd | `cli_main` (`--setup`, `--check`, `--make-icon`) |
 | Executável *(1.1.0)* | `TEMPLATE_DIR` (usa `template_android` ao lado do `.exe`; senão a cópia embutida), `resource()` (`_MEIPASS`), `APP_DIR` (pasta do `.exe` quando "frozen"), ícone da janela (`iconbitmap`) e da barra de tarefas (`SetCurrentProcessExplicitAppUserModelID`) |
 | Interface | `App` (variável `var_dpad` e caixa "D-pad flutuante" na linha 7 de `build_gen`, *1.2.0*): `build_ui`, `build_gen`, `build_log`, `build_env`, `generate`, `run_setup`, `cancel`, `kill_proc`, `refresh_env`, `refresh_buttons`, `add_log`, `poll` |
@@ -431,6 +454,7 @@ Se o Play Protect avisar que o app não foi verificado, é normal para APKs pró
 | `app/build.gradle` | `applicationId`, versões, assinatura por propriedades (`ksPath`, `ksPass`, `ksAlias`), `noCompress`, dependência `androidx.webkit` |
 | `AndroidManifest.xml` | Permissões, tema, orientação, `configChanges` (evita recriar a tela ao girar) |
 | `MainActivity.java` | WebView dentro de `FrameLayout`, `WebViewAssetLoader`, modo imersivo, botão voltar = Esc, pausa/retoma. *(1.2.0)* `DPAD_ENABLED` (`__DPAD__`), `sendKey` (aplica o tempo mínimo de 70 ms e solta teclas atrasadas com segurança), `dispatchKey` (injeta `keydown`/`keyup` no `document`) |
+| `GameAssetHandler.java` *(1.2.1)* | Substitui o `AssetsPathHandler`: `handle` (decide), `patched` (lê `rpg_managers.js` e acrescenta `PATCH`), `sibling` (formato irmão do áudio), `exists`. O texto do `PATCH` é o JavaScript injetado |
 | `PadOverlay.java` *(1.2.0)* | View de desenho e toque do controle: `onSizeChanged` (geometria), `onTouchEvent` → `pointerDown` / `pointerMove` / `pointerUp` (um papel por dedo: balão, D-pad, OK, X, MENU ou "bloqueio"), `maskFor` + `setMask` (8 direções), `toggle`, `releaseAll`, `onDraw` (`drawBubble`, `drawDpad`, `drawRound`, `drawMenu`) |
 | `res/values*/` | Nome do app e tema escuro |
 
@@ -438,7 +462,7 @@ Se o Play Protect avisar que o app não foi verificado, é normal para APKs pró
 
 ## 15. ⚠️ Limitações conhecidas
 
-- A **1.0.0** (ambiente, geração e instalação do APK) e a **1.1.0** (executável do painel) **foram testadas e funcionaram** em PC real. A **1.2.0 (D-pad) ainda precisa ser confirmada em um celular real**: foi verificada só a sintaxe do Python, a troca dos marcadores e a compilação do Java contra uma simulação das classes do Android (o Gradle completo não roda no ambiente de desenvolvimento).
+- A **1.0.0** (ambiente, geração e instalação do APK) e a **1.1.0** (executável do painel) **foram testadas e funcionaram** em PC real. A **1.2.0 (D-pad) foi testada em celular real e funcionou**. A **1.2.1 (correção do áudio) ainda precisa ser confirmada em celular real**: foi verificada só a sintaxe do Python, o `check_audio`, a compilação do Java contra uma simulação das classes do Android e o JavaScript injetado em Node (o Gradle completo e o som real não rodam no ambiente de desenvolvimento).
 - O `PainelGeradorAPK.exe` **não se atualiza sozinho**: depois de mexer no `painel_apk.py`, gere o `.exe` de novo.
 - O `.exe` precisa ficar **na pasta do projeto** (ele usa as pastas ao lado dele); para abrir de outro lugar use o atalho.
 - Só **Windows 64 bits**.
@@ -449,6 +473,7 @@ Se o Play Protect avisar que o app não foi verificado, é normal para APKs pró
 - O Android **ignora pastas que começam com `_` ou `.`** dentro dos assets (o painel avisa).
 - Não há teclado/controle na tela: o jogo usa o toque como o navegador do celular. Se precisar de D-pad, use o do plugin (`MultiplayerBeta` v1.3 tem).
 - **D-pad (1.2.0):** layout fixo (não dá para trocar tamanho/transparência pelo painel ainda); só envia teclas (não emula mouse); sem vibração ao tocar; com o controle aberto o toque direto na tela fica desativado (de propósito); jogos que ignoram `Esc`/`X`/`Enter` ou que leem o teclado de outra forma (fora do `document`) podem não responder.
+- **Áudio (1.2.1):** o MV toca tudo pelo WebAudio (decodifica o arquivo inteiro na memória), então músicas muito longas gastam mais memória e demoram um pouco para começar. O trecho injetado depende de o `rpg_managers.js` ser o do MV padrão (nomes `AudioManager`, `WebAudio`, `Utils`); jogos com o motor muito modificado podem precisar de ajuste.
 - Só uma orientação por APK, sem tela de erro de rede personalizada.
 - Não gera iOS.
 
@@ -481,6 +506,20 @@ O `.exe` é uma cópia. Rode o `GERAR_EXE_PAINEL.bat` de novo.
 
 **O `.exe` não abre e nenhuma janela aparece**
 Veja o arquivo `painel_apk_erro.log` ao lado do `.exe`.
+
+### Áudio (1.2.1)
+
+**O APK abre, mas não toca nenhum som (BGM, BGS, ME, SE)**
+1. Gere o APK de novo com o painel/`template_android` da 1.2.1 e **instale por cima** (mesmo ID e mesma chave; código de versão maior).
+2. Olhe o Log da geração: deve aparecer `Correção de áudio (1.2.1): ativa` e a contagem de áudios. Se disser que não há pasta `audio` ou que não achou arquivos, o problema está na exportação do jogo: exporte para Web de novo.
+3. Confira, no volume do celular, o volume de **mídia** (não o de toque) e o modo silencioso.
+4. Se ainda ficar mudo, copie do Log as linhas `Áudio:` e `[AVISO]` e me envie junto com a versão do Android e o navegador "Android System WebView" instalado (atualize-o na Play Store, pois o app usa o WebView do sistema).
+
+**Só algumas músicas/efeitos não tocam**
+Provavelmente o arquivo está corrompido ou tem nome com caractere estranho. Confira se toca no PC e evite nomes com `#`, `?` e `%`.
+
+**O som demora a começar nas músicas longas**
+Esperado: o WebAudio decodifica o arquivo todo antes de tocar. Prefira músicas de menos de 5 minutos ou com `.ogg` menor.
 
 ### D-pad (1.2.0)
 
@@ -627,10 +666,27 @@ O projeto usa **X.Y.Z** (três casas). Cada casa mede a **intensidade** da melho
 | 1.0.0 | Base | Primeira versão: painel, `.bat` instalador e template Android |
 | 1.1.0 | Mediana (Y) | O executável é uma funcionalidade nova completa (novo `.bat`, novo modo de abrir o painel), mas o APK gerado e o fluxo existente continuam iguais |
 | 1.2.0 | Mediana (Y) | Pergunta 1: nada que funcionava quebra (com a caixa desmarcada o APK é igual ao da 1.1.0) e a base não muda → não é X. Pergunta 2: o D-pad é uma funcionalidade nova completa, visível e usada dentro do APK (novo arquivo no template, novo marcador, nova opção no painel) → **Y** |
+| 1.2.1 | Razoável (Z) | Pergunta 1: não quebra nada nem muda a base → não é X. Pergunta 2: não é funcionalidade nova, é conserto de erro da 1.2.0 (sem som) → não é Y. Pergunta 3: correção → **Z** |
 
 ---
 
 ## 20. 📋 Changelog
+
+### v1.2.1 — Correção do áudio no APK *(peso: **razoável**)*
+**Por que "razoável" (3ª casa):** régua da seção 19. (1) Não muda a base nem quebra compatibilidade (mesmo ID, mesma chave, mesmo modo de carregar o jogo). (2) Não é funcionalidade nova: é a **correção de um erro** da versão anterior (sem som no APK). (3) É correção → **Z**. Sobe só a 3ª casa: 1.2.0 → **1.2.1**. O trabalho foi grande por dentro, mas o que o usuário ganha é consertar algo que já deveria funcionar.
+
+- **Problema relatado:** no APK não saía nenhum BGM, BGS, ME ou SE (nem o som do cursor), embora o jogo tocasse normalmente no PC. O D-pad estava ok.
+- **Causa provável** (ver seção 8.2): no Android o RPG Maker MV pede `.m4a` (que pode não existir no jogo exportado) e toca as BGMs por `<audio>`, que exige pedidos *Range* que o carregador de assets não suporta; o `AudioContext` também pode ficar suspenso.
+- **Template Android (v1.2):**
+  - **Novo `GameAssetHandler.java`**, usado no lugar do `AssetsPathHandler`: (a) acrescenta ao `rpg_managers.js` um trecho que força o WebAudio e a preferência por `.ogg`; (b) se o áudio pedido não existe, entrega o formato irmão (`.ogg`↔`.m4a`, `.rpgmvo`↔`.rpgmvm`); (c) acorda o `AudioContext` se estiver suspenso.
+  - `MainActivity.java`: uma linha trocada (`new GameAssetHandler(this)`).
+- **`painel_apk.py` (V1.2.1):** nova `check_audio` (chamada em `build_apk`): conta os áudios por formato, avisa de pasta `audio` ausente/vazia e de faixas com um só formato, e confirma no Log que a correção de áudio está ativa.
+- **`.bat`:** sem mudanças.
+- **README:** nova seção 8.2, bloco "Áudio" na solução de problemas, estrutura de pastas, mapa do código, limitações (D-pad passou a constar como testado em celular real), histórico de pesos.
+- **Atenção ao atualizar:** substitua `painel_apk.py` e a pasta `template_android`, gere o `.exe` de novo se usa o executável, **gere um APK novo** e instale por cima (código de versão maior; o painel já aumenta sozinho).
+- Verificação: sintaxe do Python; `check_audio` testado com pastas simuladas; Java compilado contra simulação das classes do Android; JavaScript injetado testado em Node (troca para `.ogg`, desliga o modo `Html5Audio`, acorda o contexto suspenso). **Falta confirmar o som em celular real.**
+- Por quê: o APK precisa tocar o mesmo som que o jogo toca no PC.
+
 
 ### v1.2.0 — D-pad flutuante (controle na tela) *(peso: **mediana**)*
 **Por que "mediana" (2ª casa):** régua da seção 19. (1) Não quebra nada: com a caixa desmarcada o APK sai igual ao da 1.1.0, e a base do projeto (WebView + `WebViewAssetLoader`, chave, ID) não muda. (2) É uma funcionalidade nova completa que o usuário percebe e usa dentro do APK (novo arquivo no template, novo marcador, nova opção no painel). Não é só ajuste, então não é "razoável". Por isso sobe a 2ª casa: 1.1.0 → **1.2.0**.
