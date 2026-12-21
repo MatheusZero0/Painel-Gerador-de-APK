@@ -3,7 +3,8 @@ INSTRUÇÕES PARA A IA (leia antes de qualquer coisa)
 Este README é a memória do projeto "Painel Gerador de APK" e cobre estes arquivos:
   1. painel_apk.py                  -> painel em Python/Tkinter: instala o ambiente e gera o APK
   2. INSTALAR_E_ABRIR_PAINEL.bat    -> script que prepara o PC pelo cmd e abre o painel
-  3. template_android/              -> projeto Android (casca WebView) usado como molde
+  3. GERAR_EXE_PAINEL.bat           -> script que gera o PainelGeradorAPK.exe (executável do painel)
+  4. template_android/              -> projeto Android (casca WebView) usado como molde
 O usuário envia este arquivo junto com o(s) arquivo(s) que quer alterar.
 
 REGRAS:
@@ -19,6 +20,7 @@ REGRAS:
 6. Itens marcados com [PREENCHER] dependem de informação que só o usuário tem. Pergunte antes de inventar.
 7. Identidade: autor = Matheus Henrique; marca = Looming Light Games (logo em assets/LoomingLight.png). Mantenha a logo no topo e a seção "Licença e autor". Não escreva "®" (a marca ainda não está registrada); use apenas o nome.
 8. O projeto é de USO PESSOAL (não é um serviço na internet). O usuário quer explicações detalhadas passo a passo em cada entrega.
+9. VERSIONAMENTO X.Y.Z (seção 19): 1ª casa = melhorias SIGNIFICATIVAS, 2ª = MEDIANAS, 3ª = RAZOÁVEIS. Antes de numerar uma entrega, MEÇA o peso da melhoria com a régua da seção 19 e escreva no Changelog por que ela recebeu aquele peso. Subir uma casa zera as da direita. A versão do projeto também vai no badge do topo e na constante VERSION do painel_apk.py.
 -->
 
 <div align="center">
@@ -33,7 +35,7 @@ REGRAS:
 
 <div align="center">
 
-![Painel](https://img.shields.io/badge/Painel-v1.0.0-ff9800?style=for-the-badge)
+![Versão](https://img.shields.io/badge/Projeto-v1.1.0-ff9800?style=for-the-badge)
 ![Template](https://img.shields.io/badge/Template_Android-v1.0-3ddc84?style=for-the-badge&logo=android&logoColor=white)
 ![Python](https://img.shields.io/badge/Python-3.10+-3776AB?style=for-the-badge&logo=python&logoColor=white)
 ![Java](https://img.shields.io/badge/JDK-17-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white)
@@ -42,7 +44,9 @@ REGRAS:
 
 </div>
 
-Conversor **pessoal** de site/jogo web em **APK**, no estilo do web2apk, só que rodando no seu PC: você escolhe a pasta (por exemplo a pasta **`www`** que o RPG Maker MV gera ao exportar para Web), dá um nome e clica em **GERAR APK**. O `.bat` prepara tudo pelo cmd (Python, JDK, Android SDK e Gradle) na primeira vez.
+Conversor **pessoal** de site/jogo web em **APK**, no estilo do web2apk, só que rodando no seu PC: você escolhe a pasta (por exemplo a pasta **`www`** que o RPG Maker MV gera ao exportar para Web), dá um nome e clica em **GERAR APK**. O `.bat` prepara tudo pelo cmd (Python, JDK, Android SDK e Gradle) na primeira vez, e o `GERAR_EXE_PAINEL.bat` cria o **`PainelGeradorAPK.exe`** para abrir o painel com dois cliques depois.
+
+**Versão atual do projeto: 1.1.0** (veja a régua de versões na [seção 19](#19--versionamento-regua-de-peso)).
 
 ---
 
@@ -57,16 +61,18 @@ Conversor **pessoal** de site/jogo web em **APK**, no estilo do web2apk, só que
 7. [O que acontece quando você clica em GERAR APK](#7--o-que-acontece-quando-você-clica-em-gerar-apk)
 8. [O Template Android](#8--o-template-android)
 9. [Usando com o RPG Maker MV (e o seu jogo online)](#9--usando-com-o-rpg-maker-mv-e-o-seu-jogo-online)
-10. [O `.bat` explicado](#10--o-bat-explicado)
-11. [Instalando o APK no celular](#11--instalando-o-apk-no-celular)
-12. [Segurança e a chave de assinatura](#12--segurança-e-a-chave-de-assinatura)
-13. [Mapa do código](#13--mapa-do-código)
-14. [Limitações conhecidas](#14--limitações-conhecidas)
-15. [Solução de problemas](#15--solução-de-problemas)
-16. [Subindo para o GitHub (`.gitignore`)](#16--subindo-para-o-github-gitignore)
-17. [Próximas ideias](#17--próximas-ideias)
-18. [Changelog](#18--changelog)
-19. [Licença e autor](#19--licença-e-autor)
+10. [O `INSTALAR_E_ABRIR_PAINEL.bat` explicado](#10--o-instalar_e_abrir_painelbat-explicado)
+11. [O executável do painel (`GERAR_EXE_PAINEL.bat`)](#11--o-executável-do-painel-gerar_exe_painelbat)
+12. [Instalando o APK no celular](#12--instalando-o-apk-no-celular)
+13. [Segurança e a chave de assinatura](#13--segurança-e-a-chave-de-assinatura)
+14. [Mapa do código](#14--mapa-do-código)
+15. [Limitações conhecidas](#15--limitações-conhecidas)
+16. [Solução de problemas](#16--solução-de-problemas)
+17. [Subindo para o GitHub (`.gitignore`)](#17--subindo-para-o-github-gitignore)
+18. [Próximas ideias (roteiro de versões)](#18--próximas-ideias-roteiro-de-versões)
+19. [Versionamento: régua de peso](#19--versionamento-régua-de-peso)
+20. [Changelog](#20--changelog)
+21. [Licença e autor](#21--licença-e-autor)
 
 ---
 
@@ -75,7 +81,9 @@ Conversor **pessoal** de site/jogo web em **APK**, no estilo do web2apk, só que
 | Arquivo | Papel | Roda onde |
 |---------|-------|-----------|
 | `INSTALAR_E_ABRIR_PAINEL.bat` | **Preparador.** Confere/instala o Python, instala o Pillow, chama `painel_apk.py --setup` (que instala JDK, Android SDK e Gradle) e abre o painel | cmd do Windows |
-| `painel_apk.py` | **Painel.** Janela com 3 abas (Gerar APK, Log, Ambiente). Também tem um modo cmd (`--setup`, `--check`) | Python/Tkinter |
+| `painel_apk.py` | **Painel.** Janela com 3 abas (Gerar APK, Log, Ambiente). Também tem um modo cmd (`--setup`, `--check`, `--make-icon`) | Python/Tkinter |
+| `GERAR_EXE_PAINEL.bat` | **Gerador do executável.** Instala o PyInstaller e cria o `PainelGeradorAPK.exe` ao lado do painel (opcionalmente cria atalho na Área de Trabalho) | cmd do Windows |
+| `PainelGeradorAPK.exe` | **O painel em forma de programa.** Abre com dois cliques, sem precisar do `.bat` nem do Python | Windows |
 | `template_android/` | **Molde.** Projeto Android mínimo: uma `WebView` em tela cheia que abre os arquivos do seu jogo/site embutidos no APK | Copiado e compilado pelo Gradle |
 
 ```
@@ -105,7 +113,10 @@ Conversor **pessoal** de site/jogo web em **APK**, no estilo do web2apk, só que
 ```
 Site2APK/                       ← mova para um caminho curto e sem espaços/acentos (ex.: C:\Site2APK)
 ├── INSTALAR_E_ABRIR_PAINEL.bat
+├── GERAR_EXE_PAINEL.bat
 ├── painel_apk.py
+├── PainelGeradorAPK.exe        ← criado pelo GERAR_EXE_PAINEL.bat (é ele que você abre no dia a dia)
+├── icone.ico                   ← criado automaticamente (ou coloque o seu); vira o ícone do .exe
 ├── README.md
 ├── assets/LoomingLight.png     ← logo (opcional, só para o README)
 ├── template_android/           ← molde do projeto Android (não apague)
@@ -168,12 +179,15 @@ Se tudo deu certo, a janela **PAINEL GERADOR DE APK** abre. Na aba **Ambiente** 
 
 > Se o Python acabou de ser instalado pelo winget, o `.bat` pede para fechar e abrir de novo (o Windows só enxerga o novo `PATH` em uma janela nova).
 
+### Passo 4 — Criar o executável (uma vez só) *(novo na 1.1.0)*
+Com o ambiente já preparado, dê dois cliques em **`GERAR_EXE_PAINEL.bat`**. Em 1 a 3 minutos aparece o **`PainelGeradorAPK.exe`** na mesma pasta (e, se você aceitar, um atalho na Área de Trabalho). Daí em diante é só abrir o `.exe`. Detalhes na [seção 11](#11--o-executável-do-painel-gerar_exe_painelbat).
+
 ---
 
 ## 5. 🚀 Primeiro uso (resumo rápido)
 
 1. No RPG Maker MV: **Arquivo → Implantação → Web** (gera a pasta com o jogo; a que importa é a pasta `www`, com o `index.html`).
-2. Abra o painel (`INSTALAR_E_ABRIR_PAINEL.bat`).
+2. Abra o painel: **`PainelGeradorAPK.exe`** (depois de gerado, seção 11) ou, na primeira vez, `INSTALAR_E_ABRIR_PAINEL.bat`.
 3. Aba **Gerar APK**: escolha a **Pasta do jogo** (a que tem o `index.html`), digite o **Nome do app**, confira o **ID do pacote**, escolha a **orientação** (jogos de RPG Maker normalmente são horizontais) e, se quiser, um **ícone PNG**.
 4. Clique **GERAR APK**. Acompanhe na aba **Log**. A **primeira compilação demora vários minutos** (o Gradle baixa bibliotecas). As seguintes são bem mais rápidas.
 5. Ao terminar, abre a pasta `apks` com o arquivo `NomeDoApp-v1.0.0-AAAAMMDD-HHMM.apk`. Mande para o celular e instale.
@@ -208,6 +222,7 @@ Mostra ✔/✘ para JDK 17, Android SDK, Gradle e Pillow. O botão **INSTALAR / 
 ```bash
 python painel_apk.py --setup    # instala/repara JDK, SDK e Gradle (é o que o .bat usa)
 python painel_apk.py --check    # mostra OK/FALTA de cada componente (código de saída 0 = tudo pronto)
+python painel_apk.py --make-icon  # cria o icone.ico do painel se ainda não existir (usado pelo GERAR_EXE_PAINEL.bat)
 ```
 
 ### Fechar o painel
@@ -276,9 +291,9 @@ O app é uma única tela (`MainActivity`) com uma `WebView`:
 
 ---
 
-## 10. 🧱 O `.bat` explicado
+## 10. 🧱 O `INSTALAR_E_ABRIR_PAINEL.bat` explicado
 
-`INSTALAR_E_ABRIR_PAINEL.bat` (mensagens em ASCII de propósito, para não quebrar no cmd):
+Use na **primeira vez** (ou para reparar o ambiente). Depois que existir o `PainelGeradorAPK.exe`, ele não é mais necessário no dia a dia. Mensagens em ASCII de propósito, para não quebrar no cmd):
 
 | Etapa | O que faz | Se falhar |
 |-------|-----------|-----------|
@@ -287,11 +302,40 @@ O app é uma única tela (`MainActivity`) com uma `WebView`:
 | 2/4 | `python -c "import tkinter"` | Reinstale o Python com "tcl/tk and IDLE" |
 | 3/4 | `python -m pip install pillow` | Confira a internet |
 | 4/4 | `python painel_apk.py --setup` (JDK, SDK, Gradle) | Leia as mensagens; rode o `.bat` de novo (ele continua de onde parou) |
-| Final | Abre o painel com `pythonw` (sem janela preta). Erros do painel vão para `painel_apk_erro.log` | Rode `python painel_apk.py` no cmd para ver o erro |
+| Final | Abre o painel com `pythonw` (sem janela preta). Erros do painel vão para `painel_apk_erro.log`. Se o `.exe` ainda não existe, mostra a dica de rodar o `GERAR_EXE_PAINEL.bat` | Rode `python painel_apk.py` no cmd para ver o erro |
 
 ---
 
-## 11. 📲 Instalando o APK no celular
+## 11. 🚀 O executável do painel (`GERAR_EXE_PAINEL.bat`)
+
+*(novo na 1.1.0)* Resolve o problema de "como abro o painel de novo?": cria o **`PainelGeradorAPK.exe`**, um programa único que abre o painel com dois cliques, sem janela preta e sem precisar do Python instalado para abrir.
+
+### Como gerar
+1. Rode antes o `INSTALAR_E_ABRIR_PAINEL.bat` pelo menos uma vez (precisa do Python e do ambiente).
+2. Dê dois cliques em **`GERAR_EXE_PAINEL.bat`**. Etapas:
+
+| Etapa | O que faz | Se falhar |
+|-------|-----------|-----------|
+| 1/5 | Procura o Python | Rode o `INSTALAR_E_ABRIR_PAINEL.bat` primeiro |
+| 2/5 | Confere o tkinter | Reinstale o Python com "tcl/tk and IDLE" |
+| 3/5 | Instala **PyInstaller** e **Pillow** (`pip`) | Confira a internet |
+| 4/5 | Cria o `icone.ico` (`painel_apk.py --make-icon`) se ele não existir. Para usar um ícone seu, coloque um `icone.ico` na pasta antes | Sem ícone, o `.exe` sai com o ícone padrão (o resto funciona) |
+| 5/5 | Fecha um painel aberto, gera o `.exe` com `--onefile --noconsole` e copia para a pasta do projeto | Veja o erro rolando a tela para cima |
+
+3. No fim, o `.bat` pergunta se quer **criar um atalho na Área de Trabalho** e se quer **abrir o painel agora**.
+
+### Como o `.exe` se comporta
+- **Pasta de trabalho = pasta do `.exe`.** Ele guarda e procura `ferramentas`, `chave`, `apks`, `build`, `painel_apk_config.json` e os logs ao lado dele. **Por isso o `.exe` precisa ficar na pasta do projeto** (onde já está a pasta `ferramentas`); se mover só o `.exe` para outro lugar, ele começa do zero (e vai pedir para instalar o ambiente de novo na aba Ambiente). Para ter acesso de qualquer lugar, use o **atalho**.
+- **Template:** se existir `template_android` ao lado do `.exe`, ele usa essa pasta (dá para editar sem refazer o `.exe`); se não existir, usa a cópia embutida dentro do `.exe`.
+- **Sem Python:** o `.exe` leva o Python, o tkinter e o Pillow dentro dele. A aba **Ambiente → INSTALAR / REPARAR** instala o JDK, SDK e Gradle sem precisar do `.bat`.
+- **Atualizou o `painel_apk.py`?** O `.exe` **não** se atualiza sozinho: rode o `GERAR_EXE_PAINEL.bat` de novo.
+- **Primeira abertura mais lenta:** o formato "um arquivo só" (`--onefile`) se descompacta em uma pasta temporária ao abrir (alguns segundos).
+- **Antivírus:** executáveis feitos com PyInstaller às vezes recebem alerta falso do Windows Defender/antivírus. Como é você quem gera, pode liberar a pasta do projeto.
+- Arquivos temporários do PyInstaller ficam em `_pyi_build` e `_pyi_dist` durante a geração e são apagados no fim.
+
+---
+
+## 12. 📲 Instalando o APK no celular
 
 1. Copie o `.apk` para o celular (cabo, Drive, WhatsApp...).
 2. Abra o arquivo no celular. O Android pede para permitir **"Instalar apps desconhecidos"** para o app que você usou para abrir (Arquivos/Chrome): permita.
@@ -302,7 +346,7 @@ Se o Play Protect avisar que o app não foi verificado, é normal para APKs pró
 
 ---
 
-## 12. 🔒 Segurança e a chave de assinatura
+## 13. 🔒 Segurança e a chave de assinatura
 
 - A chave `chave/painel.keystore` é criada na primeira geração. A senha é fixa no código (`KS_PASS`) por ser **uso pessoal**; o arquivo não deve ir para a internet.
 - ⚠️ **Faça backup da pasta `chave`.** Sem a mesma chave, o Android **não deixa atualizar** um app já instalado (precisa desinstalar, perdendo os saves locais).
@@ -312,7 +356,15 @@ Se o Play Protect avisar que o app não foi verificado, é normal para APKs pró
 
 ---
 
-## 13. 🗺️ Mapa do código
+## 14. 🗺️ Mapa do código
+
+### `GERAR_EXE_PAINEL.bat`
+
+| Bloco | O que faz |
+|-------|-----------|
+| 1/5 a 3/5 | Python, tkinter, `pip install pyinstaller pillow` |
+| 4/5 | `painel_apk.py --make-icon` → `icone.ico`; monta `ICON_ARGS` (`--icon` + `--add-data`) se o ícone existe |
+| 5/5 | `taskkill` do painel aberto → `python -m PyInstaller --onefile --noconsole --name PainelGeradorAPK` com `--workpath/--distpath/--specpath` em `_pyi_*` (para **não apagar** a pasta `build\projeto` do painel) e `--add-data` do `template_android` → copia para a raiz → atalho opcional (PowerShell) → abre opcional |
 
 ### `painel_apk.py`
 
@@ -323,8 +375,9 @@ Se o Play Protect avisar que o app não foi verificado, é normal para APKs pró
 | Ambiente | `jdk_ok`, `sdk_ok`, `gradle_ok`, `pillow_ok`, `sdkmanager_path`, `env_status`, `env_ready`, `env_vars`, `path_warning` |
 | Execução de comandos | `bat_cmd` (monta o comando de um `.bat` com aspas), `run_stream` (roda e manda a saída ao log) |
 | Instalador | `download`, `extract_flat`, `setup_environment` |
-| Geração do APK | `resolve_www`, `slugify`, `xml_escape`, `check_multiplayer`, `copy_game`, `make_icons`, `render_template`, `ensure_keystore`, `build_apk` |
-| Modo cmd | `cli_main` (`--setup`, `--check`) |
+| Geração do APK | `resolve_www`, `slugify`, `xml_escape`, `check_multiplayer`, `copy_game`, `default_icon_image`, `make_default_ico` *(1.1.0)*, `make_icons`, `render_template`, `ensure_keystore`, `build_apk` |
+| Modo cmd | `cli_main` (`--setup`, `--check`, `--make-icon`) |
+| Executável *(1.1.0)* | `TEMPLATE_DIR` (usa `template_android` ao lado do `.exe`; senão a cópia embutida), `resource()` (`_MEIPASS`), `APP_DIR` (pasta do `.exe` quando "frozen"), ícone da janela (`iconbitmap`) e da barra de tarefas (`SetCurrentProcessExplicitAppUserModelID`) |
 | Interface | `App`: `build_ui`, `build_gen`, `build_log`, `build_env`, `generate`, `run_setup`, `cancel`, `kill_proc`, `refresh_env`, `refresh_buttons`, `add_log`, `poll` |
 
 ### `template_android/`
@@ -339,9 +392,11 @@ Se o Play Protect avisar que o app não foi verificado, é normal para APKs pró
 
 ---
 
-## 14. ⚠️ Limitações conhecidas
+## 15. ⚠️ Limitações conhecidas
 
-- **v1.0.0 ainda não foi testada em um PC real.** Os links de download e os comandos foram escritos de acordo com a documentação, mas o primeiro uso é o teste de verdade: se algo falhar, copie o Log e envie para ajustar.
+- A **1.0.0 foi testada e funcionou** em PC real (instalação do ambiente, geração e instalação do APK). A **1.1.0 (executável) ainda precisa ser confirmada em PC real.**
+- O `PainelGeradorAPK.exe` **não se atualiza sozinho**: depois de mexer no `painel_apk.py`, gere o `.exe` de novo.
+- O `.exe` precisa ficar **na pasta do projeto** (ele usa as pastas ao lado dele); para abrir de outro lugar use o atalho.
 - Só **Windows 64 bits**.
 - Links de download podem mudar com o tempo (principalmente o `commandlinetools-win-XXXX`). Ficam no topo do `painel_apk.py` (`JDK_URL`, `CMDLINE_URL`, `GRADLE_URL`).
 - A primeira compilação exige internet (o Gradle baixa o plugin Android e o `androidx.webkit`).
@@ -354,7 +409,35 @@ Se o Play Protect avisar que o app não foi verificado, é normal para APKs pró
 
 ---
 
-## 15. 🛠️ Solução de problemas
+## 16. 🛠️ Solução de problemas
+
+### Executável (1.1.0)
+
+**Não achei o arquivo para abrir o painel de novo**
+Rode o `GERAR_EXE_PAINEL.bat` e use o `PainelGeradorAPK.exe` (ou o atalho da Área de Trabalho). Se não quiser gerar o `.exe`, o `INSTALAR_E_ABRIR_PAINEL.bat` também abre o painel sempre.
+
+**"Nao consegui substituir o PainelGeradorAPK.exe"**
+O painel está aberto. Feche e rode o `GERAR_EXE_PAINEL.bat` de novo.
+
+**"O PyInstaller falhou"**
+Leia o erro acima da mensagem. Causas comuns: antivírus apagando o arquivo gerado (libere a pasta do projeto), pouco espaço em disco, ou Python muito novo sem suporte do PyInstaller (atualize com `python -m pip install --upgrade pyinstaller`).
+
+**O antivírus/Windows Defender bloqueou ou apagou o `.exe`**
+É um alerta falso comum em programas feitos com PyInstaller. Libere a pasta do projeto no antivírus e gere de novo.
+
+**O `.exe` abre, mas a aba Ambiente mostra tudo com ✘**
+Você abriu um `.exe` que não está na pasta do projeto (ele procura `ferramentas` ao lado dele). Mova o `.exe` para a pasta onde está a pasta `ferramentas`, ou clique em **INSTALAR / REPARAR AMBIENTE** para instalar tudo ao lado dele.
+
+**O `.exe` demora alguns segundos para abrir**
+Normal no formato "um arquivo só": ele se descompacta antes de abrir.
+
+**Mudei o painel e o `.exe` continua igual**
+O `.exe` é uma cópia. Rode o `GERAR_EXE_PAINEL.bat` de novo.
+
+**O `.exe` não abre e nenhuma janela aparece**
+Veja o arquivo `painel_apk_erro.log` ao lado do `.exe`.
+
+### Geral
 
 **"Python não encontrado" e o `.bat` pede para reabrir**
 Normal depois que o winget instala o Python. Feche e abra o `.bat` de novo.
@@ -400,13 +483,18 @@ A chave ou o ID do pacote são diferentes do app instalado, ou o código da vers
 
 ---
 
-## 16. 📤 Subindo para o GitHub (`.gitignore`)
+## 17. 📤 Subindo para o GitHub (`.gitignore`)
 
 ```gitignore
 # Ambiente baixado e builds
 ferramentas/
 build/
 apks/
+
+# Executável gerado e temporários do PyInstaller
+PainelGeradorAPK.exe
+_pyi_build/
+_pyi_dist/
 
 # Chave de assinatura (NUNCA publique)
 chave/
@@ -426,17 +514,71 @@ dist/
 
 ---
 
-## 17. 💡 Próximas ideias
+## 18. 💡 Próximas ideias (roteiro de versões)
 
-- `GERAR_EXE_PAINEL.bat` para transformar o painel em `.exe` (igual ao do Painel do Servidor).
-- Campo de **URL** (modo "site vivo": a WebView abre um endereço em vez de arquivos embutidos).
-- Botão **D-pad na tela** no template (para jogos sem plugin de controle).
-- Instalar o APK direto no celular por USB (`adb` do platform-tools já vem instalado).
-- Tela "sem internet" personalizada e ícone adaptativo.
+Cada ideia já vem com o peso medido pela [régua da seção 19](#19--versionamento-régua-de-peso) e a versão prevista.
+
+| Ordem | Ideia | Peso | Versão prevista | Por quê |
+|:-----:|-------|:----:|:---------------:|---------|
+| ✅ | Executável do painel (`GERAR_EXE_PAINEL.bat`) | Mediana | **1.1.0** | Funcionalidade nova completa no fluxo de uso; não muda o APK gerado |
+| 2 | **Controle na tela (D-pad flutuante)** no template: botão-balão que abre/fecha um D-pad à esquerda (andar), confirmar e cancelar à direita e um botão **Start/Menu** no meio; o toque no mapa só move o personagem quando o D-pad está fechado | Mediana | **1.2.0** | Funcionalidade nova e visível dentro do APK; mexe no template e no painel (opção liga/desliga), mas não muda a base |
+| 3 | Modo "site vivo" (a WebView abre uma URL em vez de arquivos embutidos) | Mediana | 1.3.0 | Novo modo de geração |
+| 4 | Instalar o APK direto no celular por USB (`adb`) | Mediana | 1.4.0 | Nova função no painel |
+| 5 | Tela "sem internet" personalizada e ícone adaptativo | Razoável | 1.x.1 | Acabamento |
+| — | Mudança que quebre o que existe (ex.: novo formato de projeto, AAB para Play Store) | Significativa | 2.0.0 | Muda a base / compatibilidade |
+
+> A ordem e as versões previstas podem mudar: o número final é decidido no fim de cada entrega, pelo que de fato foi alterado.
 
 ---
 
-## 18. 📋 Changelog
+## 19. ⚖️ Versionamento: régua de peso
+
+O projeto usa **X.Y.Z** (três casas). Cada casa mede a **intensidade** da melhoria:
+
+| Casa | Nome | Peso | O que entra aqui |
+|:----:|------|------|------------------|
+| **X** (1ª) | Significativa | Alto | Muda a **base** do projeto ou o jeito de usá-lo; **quebra compatibilidade** (config, chave, formato de arquivos, forma de carregar o jogo); reescrita de peça central; capacidade totalmente nova que muda para que o projeto serve |
+| **Y** (2ª) | Mediana | Médio | **Funcionalidade nova completa** e perceptível (nova aba, novo botão, novo modo, novo script, nova função dentro do APK), sem quebrar nada do que já existia |
+| **Z** (3ª) | Razoável | Baixo | **Ajustes**: correção de erro, mensagens, textos, avisos, acabamento visual, pequenas otimizações, melhoria de documentação |
+
+**Como o peso é medido** (4 perguntas, na ordem; vale a primeira resposta "sim"):
+
+1. Quebra algo que já funcionava, ou muda a base do projeto? → **X**
+2. Cria uma funcionalidade nova completa que o usuário percebe e usa? → **Y**
+3. É só correção, ajuste ou acabamento? → **Z**
+4. Mistura de coisas? → vale o **maior peso** presente (e as casas à direita voltam a zero).
+
+**Regras:**
+- Subiu uma casa → as casas à direita **zeram** (1.1.4 → 1.2.0 → 2.0.0).
+- A versão é **do projeto inteiro** (painel, `.bat` e template andam juntos). O Changelog diz qual peça mudou.
+- Toda entrega traz: a versão nova, o **peso medido com a justificativa** e o README atualizado.
+- Onde a versão aparece: badge no topo do README, constante `VERSION` do `painel_apk.py` e a entrada do Changelog.
+
+**Histórico de pesos já medidos**
+
+| Versão | Peso | Justificativa |
+|:------:|:----:|---------------|
+| 1.0.0 | Base | Primeira versão: painel, `.bat` instalador e template Android |
+| 1.1.0 | Mediana (Y) | O executável é uma funcionalidade nova completa (novo `.bat`, novo modo de abrir o painel), mas o APK gerado e o fluxo existente continuam iguais |
+
+---
+
+## 20. 📋 Changelog
+
+### v1.1.0 — Executável do painel *(peso: **mediana**)*
+**Por que "mediana" (2ª casa):** é uma funcionalidade nova completa e perceptível (novo `.bat`, painel em forma de programa, atalho), mas não altera o APK gerado nem quebra nada do 1.0.0.
+
+- **Novo `GERAR_EXE_PAINEL.bat`:** instala PyInstaller e Pillow, cria o ícone e gera o **`PainelGeradorAPK.exe`** (`--onefile --noconsole`) na pasta do projeto; pergunta se cria atalho na Área de Trabalho e se abre o painel.
+- **`painel_apk.py` (V1.1.0):**
+  - novo modo `--make-icon` (cria `icone.ico`); funções `default_icon_image` e `make_default_ico` (o ícone padrão do APK e do painel agora vêm da mesma função);
+  - `TEMPLATE_DIR` prefere `template_android` ao lado do `.exe` e cai para a cópia embutida;
+  - ícone da janela e da barra de tarefas do Windows.
+- **`INSTALAR_E_ABRIR_PAINEL.bat`:** passa a sugerir o `GERAR_EXE_PAINEL.bat` quando o `.exe` ainda não existe.
+- **Cuidado de projeto:** o PyInstaller trabalha em `_pyi_build`/`_pyi_dist` (e não na pasta `build`), para não apagar o `build\projeto` do painel.
+- **README:** nova seção 11 (executável), nova seção 19 (régua de versões), roteiro de versões na seção 18, ajustes em estrutura, mapa do código, limitações, solução de problemas e `.gitignore`.
+- Template Android: sem mudanças (v1.0).
+- Verificação: sintaxe do Python conferida. **Falta confirmar a geração do `.exe` em PC real.**
+- Por quê: depois da primeira execução não havia um arquivo óbvio para reabrir o painel.
 
 ### Painel — v1.0.0 · Template Android — v1.0 · `.bat` — v1.0
 - Primeira versão: painel com abas **Gerar APK**, **Log** e **Ambiente**; modo cmd `--setup`/`--check`.
@@ -451,7 +593,7 @@ dist/
 
 ---
 
-## 19. 📄 Licença e autor
+## 21. 📄 Licença e autor
 
 <div align="center">
 
