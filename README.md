@@ -35,8 +35,8 @@ REGRAS:
 
 <div align="center">
 
-![Versão](https://img.shields.io/badge/Projeto-v1.1.0-ff9800?style=for-the-badge)
-![Template](https://img.shields.io/badge/Template_Android-v1.0-3ddc84?style=for-the-badge&logo=android&logoColor=white)
+![Versão](https://img.shields.io/badge/Projeto-v1.2.0-ff9800?style=for-the-badge)
+![Template](https://img.shields.io/badge/Template_Android-v1.1-3ddc84?style=for-the-badge&logo=android&logoColor=white)
 ![Python](https://img.shields.io/badge/Python-3.10+-3776AB?style=for-the-badge&logo=python&logoColor=white)
 ![Java](https://img.shields.io/badge/JDK-17-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white)
 ![Gradle](https://img.shields.io/badge/Gradle-8.7-02303A?style=for-the-badge&logo=gradle&logoColor=white)
@@ -44,9 +44,9 @@ REGRAS:
 
 </div>
 
-Conversor **pessoal** de site/jogo web em **APK**, no estilo do web2apk, só que rodando no seu PC: você escolhe a pasta (por exemplo a pasta **`www`** que o RPG Maker MV gera ao exportar para Web), dá um nome e clica em **GERAR APK**. O `.bat` prepara tudo pelo cmd (Python, JDK, Android SDK e Gradle) na primeira vez, e o `GERAR_EXE_PAINEL.bat` cria o **`PainelGeradorAPK.exe`** para abrir o painel com dois cliques depois.
+Conversor **pessoal** de site/jogo web em **APK**, no estilo do web2apk, só que rodando no seu PC: você escolhe a pasta (por exemplo a pasta **`www`** que o RPG Maker MV gera ao exportar para Web), dá um nome e clica em **GERAR APK**. O `.bat` prepara tudo pelo cmd (Python, JDK, Android SDK e Gradle) na primeira vez, e o `GERAR_EXE_PAINEL.bat` cria o **`PainelGeradorAPK.exe`** para abrir o painel com dois cliques depois. Desde a 1.2.0 o APK pode levar um **controle na tela (D-pad flutuante)** para jogar sem teclado.
 
-**Versão atual do projeto: 1.1.0** (veja a régua de versões na [seção 19](#19--versionamento-regua-de-peso)).
+**Versão atual do projeto: 1.2.0** (veja a régua de versões na [seção 19](#19--versionamento-regua-de-peso)).
 
 ---
 
@@ -59,7 +59,7 @@ Conversor **pessoal** de site/jogo web em **APK**, no estilo do web2apk, só que
 5. [Primeiro uso (resumo rápido)](#5--primeiro-uso-resumo-rápido)
 6. [O Painel, aba por aba](#6--o-painel-aba-por-aba)
 7. [O que acontece quando você clica em GERAR APK](#7--o-que-acontece-quando-você-clica-em-gerar-apk)
-8. [O Template Android](#8--o-template-android)
+8. [O Template Android (e o D-pad da 1.2.0)](#8--o-template-android)
 9. [Usando com o RPG Maker MV (e o seu jogo online)](#9--usando-com-o-rpg-maker-mv-e-o-seu-jogo-online)
 10. [O `INSTALAR_E_ABRIR_PAINEL.bat` explicado](#10--o-instalar_e_abrir_painelbat-explicado)
 11. [O executável do painel (`GERAR_EXE_PAINEL.bat`)](#11--o-executável-do-painel-gerar_exe_painelbat)
@@ -84,7 +84,7 @@ Conversor **pessoal** de site/jogo web em **APK**, no estilo do web2apk, só que
 | `painel_apk.py` | **Painel.** Janela com 3 abas (Gerar APK, Log, Ambiente). Também tem um modo cmd (`--setup`, `--check`, `--make-icon`) | Python/Tkinter |
 | `GERAR_EXE_PAINEL.bat` | **Gerador do executável.** Instala o PyInstaller e cria o `PainelGeradorAPK.exe` ao lado do painel (opcionalmente cria atalho na Área de Trabalho) | cmd do Windows |
 | `PainelGeradorAPK.exe` | **O painel em forma de programa.** Abre com dois cliques, sem precisar do `.bat` nem do Python | Windows |
-| `template_android/` | **Molde.** Projeto Android mínimo: uma `WebView` em tela cheia que abre os arquivos do seu jogo/site embutidos no APK | Copiado e compilado pelo Gradle |
+| `template_android/` | **Molde.** Projeto Android mínimo: uma `WebView` em tela cheia que abre os arquivos do seu jogo/site embutidos no APK, mais (1.2.0) o **D-pad flutuante** (`PadOverlay.java`) | Copiado e compilado pelo Gradle |
 
 ```
 ┌──────────────────────────────┐   1ª vez    ┌─────────────────────────────────────┐
@@ -128,6 +128,7 @@ Site2APK/                       ← mova para um caminho curto e sem espaços/ac
 │       └── src/main/
 │           ├── AndroidManifest.xml
 │           ├── java/app/web2apk/shell/MainActivity.java
+│           ├── java/app/web2apk/shell/PadOverlay.java      ← D-pad flutuante (novo na 1.2.0)
 │           └── res/values/{strings.xml, styles.xml}  +  values-v28/styles.xml
 │
 │   ── criado automaticamente ──
@@ -165,7 +166,7 @@ Site2APK/                       ← mova para um caminho curto e sem espaços/ac
 Coloque a pasta `Site2APK` em algo como `C:\Site2APK`. **Evite espaços e acentos** no caminho (o Gradle e o Android SDK costumam falhar com eles). O painel e o `.bat` avisam se detectarem isso.
 
 ### Passo 2 — Dar dois cliques em `INSTALAR_E_ABRIR_PAINEL.bat`
-Ele roda 4 etapas (detalhes na [seção 10](#10--o-bat-explicado)):
+Ele roda 4 etapas (detalhes na [seção 10](#10--o-instalar_e_abrir_painelbat-explicado)):
 
 1. Procura o Python (e tenta instalar via winget se não achar).
 2. Confere o tkinter.
@@ -188,9 +189,10 @@ Com o ambiente já preparado, dê dois cliques em **`GERAR_EXE_PAINEL.bat`**. Em
 
 1. No RPG Maker MV: **Arquivo → Implantação → Web** (gera a pasta com o jogo; a que importa é a pasta `www`, com o `index.html`).
 2. Abra o painel: **`PainelGeradorAPK.exe`** (depois de gerado, seção 11) ou, na primeira vez, `INSTALAR_E_ABRIR_PAINEL.bat`.
-3. Aba **Gerar APK**: escolha a **Pasta do jogo** (a que tem o `index.html`), digite o **Nome do app**, confira o **ID do pacote**, escolha a **orientação** (jogos de RPG Maker normalmente são horizontais) e, se quiser, um **ícone PNG**.
+3. Aba **Gerar APK**: escolha a **Pasta do jogo** (a que tem o `index.html`), digite o **Nome do app**, confira o **ID do pacote**, escolha a **orientação** (jogos de RPG Maker normalmente são horizontais), deixe marcado **D-pad flutuante** se quiser o controle na tela (ligado por padrão) e, se quiser, um **ícone PNG**.
 4. Clique **GERAR APK**. Acompanhe na aba **Log**. A **primeira compilação demora vários minutos** (o Gradle baixa bibliotecas). As seguintes são bem mais rápidas.
 5. Ao terminar, abre a pasta `apks` com o arquivo `NomeDoApp-v1.0.0-AAAAMMDD-HHMM.apk`. Mande para o celular e instale.
+6. No celular, toque no **botão-balão** (ícone de controle) para abrir o D-pad; toque de novo para fechar. Veja como usar na [seção 8.1](#81--o-d-pad-flutuante-novo-na-120).
 
 ---
 
@@ -206,6 +208,7 @@ Com o ambiente já preparado, dê dois cliques em **`GERAR_EXE_PAINEL.bat`**. Em
 | **Versão / código** | `Versão` é o texto exibido (ex.: `1.0.0`). `Código` é um número inteiro que **precisa subir** a cada atualização. A caixa "aumentar o código a cada APK gerado" soma 1 sozinha depois de cada sucesso |
 | **Orientação** | `Horizontal` (sensorLandscape), `Vertical` (sensorPortrait) ou `Automática` (fullSensor) |
 | **Tela cheia** | Esconde barra de status e de navegação (modo imersivo) |
+| **Controle na tela** *(1.2.0)* | Caixa **D-pad flutuante**. Marcada (padrão) = o APK leva o botão-balão que abre o controle. Desmarcada = APK igual ao da 1.1.0, sem nenhum botão por cima do jogo. A escolha fica salva em `painel_apk_config.json` (chave `dpad`) |
 | **Ícone (PNG)** | Opcional. Recortado ao centro em quadrado e reduzido para 5 tamanhos. Vazio = ícone padrão (círculo azul com a inicial do nome) |
 | **GERAR APK** | Inicia a geração. Durante o processo vira **CANCELAR** |
 | **Abrir pasta dos APKs** | Abre `apks/` |
@@ -238,7 +241,7 @@ Função `build_apk`, passo a passo:
 |---|-------|---------|
 | 1 | **Validação** | Ambiente completo? A pasta tem `index.html`? Nome preenchido? ID válido (`com.empresa.app`)? Versão e código válidos? |
 | 2 | **Aviso do multiplayer** | Se achar o plugin `MultiplayerBeta` em `js/plugins.js` com `ServerURL` vazio, `auto` ou `localhost`, avisa no log (veja [seção 9](#9--usando-com-o-rpg-maker-mv-e-o-seu-jogo-online)) |
-| 3 | **Montar o projeto** | Copia `template_android` para `build/projeto` e troca os marcadores `__XXX__` (tabela abaixo) |
+| 3 | **Montar o projeto** | Registra no log se o D-pad está ligado ou desligado, copia `template_android` para `build/projeto` e troca os marcadores `__XXX__` (tabela abaixo) |
 | 4 | **Copiar o jogo** | Apaga `assets` antigos e copia a pasta do jogo para `app/src/main/assets/www` (ignora `.git`, `__MACOSX`, `Thumbs.db`, `.DS_Store`, `desktop.ini`, `*.bak`). Avisa sobre pastas começando por `_` ou `.` e sobre jogos acima de 1,5 GB |
 | 5 | **Ícones** | Gera `mipmap-{mdpi,hdpi,xhdpi,xxhdpi,xxxhdpi}/ic_launcher.png` (48, 72, 96, 144 e 192 px) com Pillow |
 | 6 | **Chave** | Usa `chave/painel.keystore`; se não existir, cria com o `keytool` do JDK |
@@ -255,6 +258,7 @@ Função `build_apk`, passo a passo:
 | `__VERSION_CODE__` | Código da versão (inteiro) | `app/build.gradle` |
 | `__ORIENTATION__` | `sensorLandscape` / `sensorPortrait` / `fullSensor` | `AndroidManifest.xml` |
 | `__IMMERSIVE__` | `true` / `false` | `MainActivity.java` |
+| `__DPAD__` *(1.2.0)* | `true` / `false` (caixa "D-pad flutuante") | `MainActivity.java` (`DPAD_ENABLED`) |
 
 Só são processados arquivos `.gradle`, `.xml`, `.java` e `.properties` do template.
 
@@ -270,8 +274,47 @@ O app é uma única tela (`MainActivity`) com uma `WebView`:
 - **Botão voltar do Android:** dispara a tecla **Esc** dentro do jogo (cancelar/abrir menu), em vez de fechar o app.
 - **Rede:** permissões `INTERNET` e `ACCESS_NETWORK_STATE`; tráfego `http` liberado e conteúdo misto permitido (para falar com um servidor `http://` ou `https://`).
 - **Salvamentos:** o MV na web guarda saves em `localStorage`, que a WebView mantém (`DOM storage` ligado). **Desinstalar o app apaga os saves locais.**
+- **Controle na tela (1.2.0):** a `WebView` fica dentro de um `FrameLayout` e, por cima dela, entra a `PadOverlay` (se `__DPAD__` = `true`). Detalhes na [seção 8.1](#81--o-d-pad-flutuante-novo-na-120).
 - **Configurações fixas:** `minSdk 24` (Android 7.0+), `targetSdk/compileSdk 34`, AGP 8.3.2, Java 17, `allowBackup=false`, sem minificação.
 - **Arquivos de mídia** (`ogg`, `m4a`, `png`, `webm`...) são guardados sem compressão extra no APK (`noCompress`).
+
+### 8.1 🎮 O D-pad flutuante *(novo na 1.2.0)*
+
+Controle na tela desenhado direto pelo Android (arquivo `PadOverlay.java`), por cima do jogo. Ele não mexe nos arquivos do seu jogo: apenas **injeta teclas** no `document` da página, exatamente como se você apertasse o teclado. Por isso funciona com o RPG Maker MV (e plugins) sem alterar nada.
+
+**Como usar (passo a passo)**
+
+1. Abra o jogo no celular. Aparece um **botão-balão redondo** (ícone de controle com cruz e dois botões), por padrão perto do canto superior direito.
+2. **Toque no balão**: o controle abre. O balão fica com a borda azul enquanto está aberto.
+3. **Toque no balão de novo**: o controle fecha.
+4. **Para mudar o balão de lugar:** encoste o dedo nele e **arraste**. Ao soltar, a posição fica salva (continua assim na próxima vez que abrir o app).
+
+**O que cada parte faz (com o controle aberto)**
+
+| Parte | Onde fica | Tecla enviada ao jogo | Para que serve |
+|-------|-----------|-----------------------|----------------|
+| **D-pad** (cruz) | Esquerda, embaixo | Setas ← ↑ → ↓ (código 37/38/39/40) | Andar e navegar nos menus. **8 direções**: encostar na diagonal aperta duas setas ao mesmo tempo. Dá para **deslizar o dedo** de uma direção para outra sem soltar |
+| **OK** | Direita, embaixo | `Enter` (13) | Confirmar, falar com NPC, avançar texto |
+| **X** | Direita, acima e à esquerda do OK | `X` (88) | Cancelar / voltar. No mapa também abre o menu (no MV, o X faz o mesmo que o Esc) |
+| **MENU** | Meio, embaixo (em tela vertical, logo acima do D-pad) | `Esc` (27) | Abrir o menu do jogo no mapa |
+
+**Regra do toque no mapa (o ponto principal da 1.2.0)**
+
+| Estado | Toque no mapa do jogo | Botões do controle |
+|--------|----------------------|--------------------|
+| **Fechado** | **Funciona** (toque e o personagem anda até lá, como no navegador) | Escondidos |
+| **Aberto** | **Desativado**: o toque fora dos botões é descartado, então o personagem não "foge" quando você erra o D-pad | Funcionam |
+
+Obs.: com o controle aberto, o toque direto nos itens de menu também fica desativado. Navegue pelo D-pad + OK + X, ou feche o controle para voltar a tocar na tela.
+
+**Detalhes de funcionamento**
+- **Multitoque:** dá para andar com um dedo e apertar OK com outro.
+- **Toque rápido não se perde:** o jogo lê o teclado a cada quadro (~16 ms). O app segura cada tecla apertada por pelo menos **70 ms** (`MIN_PRESS_MS`) para o jogo sempre perceber o toque.
+- **Segurança das teclas:** ao fechar o controle, ao sair do app (`onPause`) ou se o Android cancelar o toque, **todas as teclas são soltas** (o personagem não fica andando sozinho).
+- **Botão voltar do Android** continua mandando Esc para o jogo (não mudou).
+- **Tamanho:** proporcional à tela (D-pad ≈ 42% da menor dimensão), então se adapta a celulares e tablets.
+- **Desligar:** desmarque **D-pad flutuante** no painel. O APK sai sem o balão e idêntico ao da 1.1.0.
+- **Posição do balão:** guardada no próprio app (`SharedPreferences` chamado `pad_overlay`). Desinstalar o app apaga a posição, assim como apaga os saves locais.
 
 ---
 
@@ -375,10 +418,10 @@ Se o Play Protect avisar que o app não foi verificado, é normal para APKs pró
 | Ambiente | `jdk_ok`, `sdk_ok`, `gradle_ok`, `pillow_ok`, `sdkmanager_path`, `env_status`, `env_ready`, `env_vars`, `path_warning` |
 | Execução de comandos | `bat_cmd` (monta o comando de um `.bat` com aspas), `run_stream` (roda e manda a saída ao log) |
 | Instalador | `download`, `extract_flat`, `setup_environment` |
-| Geração do APK | `resolve_www`, `slugify`, `xml_escape`, `check_multiplayer`, `copy_game`, `default_icon_image`, `make_default_ico` *(1.1.0)*, `make_icons`, `render_template`, `ensure_keystore`, `build_apk` |
+| Geração do APK | `resolve_www`, `slugify`, `xml_escape`, `check_multiplayer`, `copy_game`, `default_icon_image`, `make_default_ico` *(1.1.0)*, `make_icons`, `render_template` (troca também `__DPAD__` *(1.2.0)*), `ensure_keystore`, `build_apk` (loga se o D-pad está ligado) |
 | Modo cmd | `cli_main` (`--setup`, `--check`, `--make-icon`) |
 | Executável *(1.1.0)* | `TEMPLATE_DIR` (usa `template_android` ao lado do `.exe`; senão a cópia embutida), `resource()` (`_MEIPASS`), `APP_DIR` (pasta do `.exe` quando "frozen"), ícone da janela (`iconbitmap`) e da barra de tarefas (`SetCurrentProcessExplicitAppUserModelID`) |
-| Interface | `App`: `build_ui`, `build_gen`, `build_log`, `build_env`, `generate`, `run_setup`, `cancel`, `kill_proc`, `refresh_env`, `refresh_buttons`, `add_log`, `poll` |
+| Interface | `App` (variável `var_dpad` e caixa "D-pad flutuante" na linha 7 de `build_gen`, *1.2.0*): `build_ui`, `build_gen`, `build_log`, `build_env`, `generate`, `run_setup`, `cancel`, `kill_proc`, `refresh_env`, `refresh_buttons`, `add_log`, `poll` |
 
 ### `template_android/`
 
@@ -387,14 +430,15 @@ Se o Play Protect avisar que o app não foi verificado, é normal para APKs pró
 | `settings.gradle`, `build.gradle`, `gradle.properties` | Repositórios, plugin Android 8.3.2, AndroidX ligado, memória do Gradle |
 | `app/build.gradle` | `applicationId`, versões, assinatura por propriedades (`ksPath`, `ksPass`, `ksAlias`), `noCompress`, dependência `androidx.webkit` |
 | `AndroidManifest.xml` | Permissões, tema, orientação, `configChanges` (evita recriar a tela ao girar) |
-| `MainActivity.java` | WebView, `WebViewAssetLoader`, modo imersivo, botão voltar = Esc, pausa/retoma |
+| `MainActivity.java` | WebView dentro de `FrameLayout`, `WebViewAssetLoader`, modo imersivo, botão voltar = Esc, pausa/retoma. *(1.2.0)* `DPAD_ENABLED` (`__DPAD__`), `sendKey` (aplica o tempo mínimo de 70 ms e solta teclas atrasadas com segurança), `dispatchKey` (injeta `keydown`/`keyup` no `document`) |
+| `PadOverlay.java` *(1.2.0)* | View de desenho e toque do controle: `onSizeChanged` (geometria), `onTouchEvent` → `pointerDown` / `pointerMove` / `pointerUp` (um papel por dedo: balão, D-pad, OK, X, MENU ou "bloqueio"), `maskFor` + `setMask` (8 direções), `toggle`, `releaseAll`, `onDraw` (`drawBubble`, `drawDpad`, `drawRound`, `drawMenu`) |
 | `res/values*/` | Nome do app e tema escuro |
 
 ---
 
 ## 15. ⚠️ Limitações conhecidas
 
-- A **1.0.0 foi testada e funcionou** em PC real (instalação do ambiente, geração e instalação do APK). A **1.1.0 (executável) ainda precisa ser confirmada em PC real.**
+- A **1.0.0** (ambiente, geração e instalação do APK) e a **1.1.0** (executável do painel) **foram testadas e funcionaram** em PC real. A **1.2.0 (D-pad) ainda precisa ser confirmada em um celular real**: foi verificada só a sintaxe do Python, a troca dos marcadores e a compilação do Java contra uma simulação das classes do Android (o Gradle completo não roda no ambiente de desenvolvimento).
 - O `PainelGeradorAPK.exe` **não se atualiza sozinho**: depois de mexer no `painel_apk.py`, gere o `.exe` de novo.
 - O `.exe` precisa ficar **na pasta do projeto** (ele usa as pastas ao lado dele); para abrir de outro lugar use o atalho.
 - Só **Windows 64 bits**.
@@ -404,6 +448,7 @@ Se o Play Protect avisar que o app não foi verificado, é normal para APKs pró
 - Vídeos (`.webm`/`.mp4`) dentro do jogo são servidos pelo `AssetsPathHandler` sem suporte a pedaços (Range); vídeos pequenos funcionam, grandes podem engasgar.
 - O Android **ignora pastas que começam com `_` ou `.`** dentro dos assets (o painel avisa).
 - Não há teclado/controle na tela: o jogo usa o toque como o navegador do celular. Se precisar de D-pad, use o do plugin (`MultiplayerBeta` v1.3 tem).
+- **D-pad (1.2.0):** layout fixo (não dá para trocar tamanho/transparência pelo painel ainda); só envia teclas (não emula mouse); sem vibração ao tocar; com o controle aberto o toque direto na tela fica desativado (de propósito); jogos que ignoram `Esc`/`X`/`Enter` ou que leem o teclado de outra forma (fora do `document`) podem não responder.
 - Só uma orientação por APK, sem tela de erro de rede personalizada.
 - Não gera iOS.
 
@@ -436,6 +481,26 @@ O `.exe` é uma cópia. Rode o `GERAR_EXE_PAINEL.bat` de novo.
 
 **O `.exe` não abre e nenhuma janela aparece**
 Veja o arquivo `painel_apk_erro.log` ao lado do `.exe`.
+
+### D-pad (1.2.0)
+
+**Não aparece o botão-balão**
+A caixa **D-pad flutuante** estava desmarcada ao gerar. Marque e gere de novo. Confira também no Log a linha `Controle na tela (D-pad): LIGADO`. Se mesmo assim não aparecer, o painel está usando uma pasta `template_android` antiga ao lado dele (sem o `PadOverlay.java`): atualize a pasta.
+
+**O balão sumiu / ficou fora do lugar**
+Arraste-o: ele não sai da tela. Para voltar à posição padrão, limpe os dados do app nas configurações do Android (isso também apaga os saves locais).
+
+**Toquei no mapa e o personagem não andou**
+O controle está aberto (regra da 1.2.0: aberto = toque no mapa desativado). Toque no balão para fechar.
+
+**O personagem não anda / os botões não respondem**
+O jogo precisa estar carregado (o botão só envia teclas). Teste o jogo com o teclado no navegador do PC: se lá o `Enter`, as setas e o `X` funcionam, no APK também funcionam. Se o seu jogo usa um plugin que troca as teclas, ajuste os códigos em `PadOverlay.java` (`K_OK`, `K_CANCEL`, `K_MENU`).
+
+**O personagem continua andando sozinho**
+Não deveria acontecer (ao fechar, pausar ou cancelar o toque todas as teclas são soltas). Se acontecer, toque uma vez em cada seta e avise com o modelo do celular para ajustarmos.
+
+**A compilação deu erro em `PadOverlay.java`**
+Veja a linha vermelha no Log. Normalmente é arquivo `PadOverlay.java` ou `MainActivity.java` editado à mão com erro de sintaxe. Recoloque o do pacote da 1.2.0.
 
 ### Geral
 
@@ -521,10 +586,11 @@ Cada ideia já vem com o peso medido pela [régua da seção 19](#19--versioname
 | Ordem | Ideia | Peso | Versão prevista | Por quê |
 |:-----:|-------|:----:|:---------------:|---------|
 | ✅ | Executável do painel (`GERAR_EXE_PAINEL.bat`) | Mediana | **1.1.0** | Funcionalidade nova completa no fluxo de uso; não muda o APK gerado |
-| 2 | **Controle na tela (D-pad flutuante)** no template: botão-balão que abre/fecha um D-pad à esquerda (andar), confirmar e cancelar à direita e um botão **Start/Menu** no meio; o toque no mapa só move o personagem quando o D-pad está fechado | Mediana | **1.2.0** | Funcionalidade nova e visível dentro do APK; mexe no template e no painel (opção liga/desliga), mas não muda a base |
-| 3 | Modo "site vivo" (a WebView abre uma URL em vez de arquivos embutidos) | Mediana | 1.3.0 | Novo modo de geração |
-| 4 | Instalar o APK direto no celular por USB (`adb`) | Mediana | 1.4.0 | Nova função no painel |
-| 5 | Tela "sem internet" personalizada e ícone adaptativo | Razoável | 1.x.1 | Acabamento |
+| ✅ | **Controle na tela (D-pad flutuante)** no template: botão-balão que abre/fecha um D-pad à esquerda (andar), confirmar e cancelar à direita e um botão **Start/Menu** no meio; o toque no mapa só move o personagem quando o D-pad está fechado | Mediana | **1.2.0** | Funcionalidade nova e visível dentro do APK; mexe no template e no painel (opção liga/desliga), mas não muda a base |
+| 2 | Modo "site vivo" (a WebView abre uma URL em vez de arquivos embutidos) | Mediana | 1.3.0 | Novo modo de geração |
+| 3 | Instalar o APK direto no celular por USB (`adb`) | Mediana | 1.4.0 | Nova função no painel |
+| 4 | Tela "sem internet" personalizada e ícone adaptativo | Razoável | 1.x.1 | Acabamento |
+| 5 | Ajustes finos do D-pad: tamanho e transparência no painel, vibração ao tocar, lado dos botões (canhoto) | Razoável | 1.x.1 | Acabamento de uma função que já existe |
 | — | Mudança que quebre o que existe (ex.: novo formato de projeto, AAB para Play Store) | Significativa | 2.0.0 | Muda a base / compatibilidade |
 
 > A ordem e as versões previstas podem mudar: o número final é decidido no fim de cada entrega, pelo que de fato foi alterado.
@@ -560,10 +626,27 @@ O projeto usa **X.Y.Z** (três casas). Cada casa mede a **intensidade** da melho
 |:------:|:----:|---------------|
 | 1.0.0 | Base | Primeira versão: painel, `.bat` instalador e template Android |
 | 1.1.0 | Mediana (Y) | O executável é uma funcionalidade nova completa (novo `.bat`, novo modo de abrir o painel), mas o APK gerado e o fluxo existente continuam iguais |
+| 1.2.0 | Mediana (Y) | Pergunta 1: nada que funcionava quebra (com a caixa desmarcada o APK é igual ao da 1.1.0) e a base não muda → não é X. Pergunta 2: o D-pad é uma funcionalidade nova completa, visível e usada dentro do APK (novo arquivo no template, novo marcador, nova opção no painel) → **Y** |
 
 ---
 
 ## 20. 📋 Changelog
+
+### v1.2.0 — D-pad flutuante (controle na tela) *(peso: **mediana**)*
+**Por que "mediana" (2ª casa):** régua da seção 19. (1) Não quebra nada: com a caixa desmarcada o APK sai igual ao da 1.1.0, e a base do projeto (WebView + `WebViewAssetLoader`, chave, ID) não muda. (2) É uma funcionalidade nova completa que o usuário percebe e usa dentro do APK (novo arquivo no template, novo marcador, nova opção no painel). Não é só ajuste, então não é "razoável". Por isso sobe a 2ª casa: 1.1.0 → **1.2.0**.
+
+- **Template Android (v1.1):**
+  - **Novo `PadOverlay.java`:** botão-balão arrastável (posição salva) que abre/fecha o D-pad; D-pad de 8 direções à esquerda, **OK** e **X** à direita e **MENU** no meio; multitoque; desenho feito em código (sem imagens, sem mexer em `res/`).
+  - **Regra do toque no mapa:** com o controle **fechado** o toque no mapa funciona; com ele **aberto** o toque fora dos botões é descartado (a view captura e ignora), então o personagem só anda pelo D-pad.
+  - **`MainActivity.java`:** a `WebView` passou a ficar dentro de um `FrameLayout` com a `PadOverlay` por cima; novos `sendKey` e `dispatchKey` injetam `keydown`/`keyup` no `document` (como o botão voltar já fazia); tecla fica apertada no mínimo 70 ms para o jogo não perder toques rápidos; `onPause` solta todas as teclas; nova constante `DPAD_ENABLED = __DPAD__`.
+- **Novo marcador `__DPAD__`** (`true`/`false`) no template e em `render_template` do painel; tabela de marcadores da seção 7 atualizada.
+- **`painel_apk.py` (V1.2.0):** nova caixa **D-pad flutuante** na aba Gerar APK (config `dpad`, padrão ligado; salva em `painel_apk_config.json`; configs antigas sem a chave assumem ligado); `build_apk` registra no Log se o D-pad está ligado; janela um pouco mais alta (920x720) para caber a nova linha.
+- **`.bat`:** sem mudanças (o `GERAR_EXE_PAINEL.bat` já embute a pasta `template_android` inteira, então o `PadOverlay.java` entra no `.exe` sozinho).
+- **README:** nova seção 8.1 (como usar o D-pad, teclas, regra do toque, detalhes), tabela da aba Gerar APK, estrutura de pastas, mapa do código, limitações, solução de problemas (bloco D-pad), roteiro e histórico de pesos. **Correção:** link quebrado do passo 2 da seção 4 (apontava para `#10--o-bat-explicado`). A 1.1.0 passou a constar como testada em PC real.
+- **Atenção ao atualizar:** o `PainelGeradorAPK.exe` **não se atualiza sozinho**: substitua `painel_apk.py` e a pasta `template_android` e rode o `GERAR_EXE_PAINEL.bat` de novo. Como o `.exe` prefere a `template_android` ao lado dele, só trocar a pasta já basta para o D-pad aparecer, mas a caixa na tela só existe no `.exe` novo.
+- Verificação: sintaxe do Python conferida; renderização do template conferida com `__DPAD__` verdadeiro e falso (nenhum marcador sobrando); Java compilado contra uma simulação das classes do Android. **Falta testar o APK em um celular real.**
+- Por quê: jogar o RPG Maker MV no celular sem teclado, sem precisar de plugin de controle no jogo.
+
 
 ### v1.1.0 — Executável do painel *(peso: **mediana**)*
 **Por que "mediana" (2ª casa):** é uma funcionalidade nova completa e perceptível (novo `.bat`, painel em forma de programa, atalho), mas não altera o APK gerado nem quebra nada do 1.0.0.
